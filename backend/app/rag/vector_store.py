@@ -7,7 +7,6 @@ from app.rag.embeddings import get_embedding_model
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-
 CHROMA_DIR = BASE_DIR / "chroma_db"
 
 COLLECTION_NAME = "studymate_documents"
@@ -15,14 +14,16 @@ COLLECTION_NAME = "studymate_documents"
 
 def create_vector_store(chunks):
 
+    # Ensure database directory exists
+    CHROMA_DIR.mkdir(parents=True, exist_ok=True)
+
     embeddings = get_embedding_model()
 
-    # Connect to persistent ChromaDB
     client = chromadb.PersistentClient(
         path=str(CHROMA_DIR)
     )
 
-    # Check existing collections
+    # Delete previous collection if it exists
     existing_collections = client.list_collections()
 
     collection_names = [
@@ -31,13 +32,8 @@ def create_vector_store(chunks):
         for collection in existing_collections
     ]
 
-    # Delete old collection using ChromaDB API
     if COLLECTION_NAME in collection_names:
-
-        client.delete_collection(
-            name=COLLECTION_NAME
-        )
-
+        client.delete_collection(name=COLLECTION_NAME)
         print("Previous collection deleted.")
 
     # Create new collection
